@@ -160,9 +160,15 @@ var iPhoneDuoSystemReportIsSettled: Bool {
 /// The frames of the occlusion regions the system reports as active in `view` (iPhone Duo's status corner and its
 /// camera), in the view's coordinates. Empty before iOS 27.1.
 func activeOcclusionFrames(in view: UIView) -> [CGRect] {
+    // NOTE (Yousef fork): UIView.reservedRegions exists only in the iOS 27.1 SDK
+    // (Xcode 27.1, Swift 6.4). Our CI builds with Xcode 26.6 (Swift 6.3), where the
+    // symbol does not exist at compile time even behind #available, so gate it on
+    // the compiler version. Behaviour is unchanged: below iOS 27.1 this returns [].
+    #if swift(>=6.4)
     if #available(iOS 27.1, *) {
         return view.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
     }
+    #endif
     return []
 }
 
