@@ -27,3 +27,11 @@ build:macos --strategy=SwiftCompile=worker
 
 common:macos --features=swift.use_global_module_cache
 common:macos --features=oso_prefix_is_pwd
+
+# Swift 6.3 (Xcode 26.6, the newest on the macos-26 runner) crashes the SIL
+# ownership verifier on some modules (ShareScreen: "Invalid SIL provided to
+# OSSACompleteLifetime", fatal error in swiftc). Upstream builds with Xcode
+# 27.1 (Swift 6.4), where this is fixed. Disable the verifier check — it
+# only skips a verification pass, as the compiler itself suggests.
+build --@build_bazel_rules_swift//swift:copt=-Xfrontend
+build --@build_bazel_rules_swift//swift:copt=-disable-sil-ownership-verifier
