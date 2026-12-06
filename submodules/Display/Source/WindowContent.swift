@@ -293,9 +293,14 @@ public final class WindowHostView {
     /// Multi-display devices only: the fold while the system reports it active, in `eventView`
     /// coordinates. Nil before iOS 27.1.
     fileprivate var activeDivision: CGRect? {
+        // NOTE (Yousef fork): see activeOcclusionFrames in ReservedArea.swift —
+        // reservedRegions needs the iOS 27.1 SDK (Xcode 27.1, Swift 6.4); our CI
+        // builds with Xcode 26.6 (Swift 6.3). Behaviour unchanged below iOS 27.1.
+        #if swift(>=6.4)
         if #available(iOS 27.1, *) {
             return self.eventView.reservedRegions(kind: .division).first(where: \.isActive)?.frame
         }
+        #endif
         return nil
     }
     
