@@ -43,6 +43,7 @@ private enum SGControllerSection: Int32, SGItemListSection {
     case contextMenu
     case accountColors
     case other
+    case messages // MARK: Swiftgram (Disable Link Previews)
 }
 
 private enum SGBoolSetting: String {
@@ -76,6 +77,7 @@ private enum SGBoolSetting: String {
     case contextShowSaveMedia
     case contextShowMessageReplies
     case contextShowJson
+    case showMessageId // MARK: Swiftgram (Show Message ID)
     case disableScrollToNextChannel
     case disableScrollToNextTopic
     case disableChatSwipeOptions
@@ -110,6 +112,7 @@ private enum SGBoolSetting: String {
     case combinedMediaViewer
     case hideAccountInNotifications
     case ghostMode
+    case disableLinkPreviews // MARK: Swiftgram (Disable Link Previews)
 }
 
 private enum SGOneFromManySetting: String {
@@ -159,6 +162,11 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.header(id: id.count, section: .ghostMode, text: i18n("Settings.GhostMode.Header", lang), badge: nil))
     entries.append(.toggle(id: id.count, section: .ghostMode, settingName: .ghostMode, value: SGSimpleSettings.shared.ghostMode, text: i18n("Settings.GhostMode", lang), enabled: true))
     entries.append(.notice(id: id.count, section: .ghostMode, text: i18n("Settings.GhostMode.Notice", lang)))
+    
+    // MARK: Swiftgram (Disable Link Previews)
+    entries.append(.header(id: id.count, section: .messages, text: i18n("Settings.Messages.Header", lang), badge: nil))
+    entries.append(.toggle(id: id.count, section: .messages, settingName: .disableLinkPreviews, value: SGSimpleSettings.shared.disableLinkPreviews, text: i18n("Settings.DisableLinkPreviews", lang), enabled: true))
+    entries.append(.notice(id: id.count, section: .messages, text: i18n("Settings.DisableLinkPreviews.Notice", lang)))
     
     
     if SGSimpleSettings.shared.canUseNY {
@@ -280,6 +288,7 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.toggle(id: id.count, section: .contextMenu, settingName: .contextShowSaveMedia, value: SGSimpleSettings.shared.contextShowSaveMedia, text: strings.Conversation_SaveToFiles, enabled: true))
     entries.append(.toggle(id: id.count, section: .contextMenu, settingName: .contextShowMessageReplies, value: SGSimpleSettings.shared.contextShowMessageReplies, text: strings.Conversation_ContextViewThread, enabled: true))
     entries.append(.toggle(id: id.count, section: .contextMenu, settingName: .contextShowJson, value: SGSimpleSettings.shared.contextShowJson, text: "JSON", enabled: true))
+    entries.append(.toggle(id: id.count, section: .contextMenu, settingName: .showMessageId, value: SGSimpleSettings.shared.showMessageId, text: i18n("ContextMenu.CopyMessageId", lang), enabled: true)) // MARK: Swiftgram (Show Message ID)
     /* entries.append(.toggle(id: id.count, section: .contextMenu, settingName: .contextShowRestrict, value: SGSimpleSettings.shared.contextShowRestrict, text: strings.Conversation_ContextMenuBan)) */
     
     entries.append(.header(id: id.count, section: .accountColors, text: i18n("Settings.CustomColors.Header", lang), badge: nil))
@@ -428,6 +437,8 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             SGSimpleSettings.shared.storyStealthMode = value
         case .ghostMode:
             SGSimpleSettings.shared.ghostMode = value
+        case .disableLinkPreviews: // MARK: Swiftgram (Disable Link Previews)
+            SGSimpleSettings.shared.disableLinkPreviews = value
         case .disableSwipeToRecordStory:
             SGSimpleSettings.shared.disableSwipeToRecordStory = value
         case .quickTranslateButton:
@@ -480,6 +491,8 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             SGSimpleSettings.shared.stickerTimestamp = value
         case .contextShowJson:
             SGSimpleSettings.shared.contextShowJson = value
+        case .showMessageId: // MARK: Swiftgram (Show Message ID)
+            SGSimpleSettings.shared.showMessageId = value
         case .hideRecordingButton:
             SGSimpleSettings.shared.hideRecordingButton = !value
         case .hideTabBar:

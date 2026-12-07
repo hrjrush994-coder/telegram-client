@@ -112,6 +112,9 @@ public class SGSimpleSettings {
         case storyStealthMode
         case canUseStealthMode
         case ghostMode
+        // MARK: Swiftgram (Disable Link Previews, Show Message ID)
+        case disableLinkPreviews
+        case showMessageId
         case disableSwipeToRecordStory
         case quickTranslateButton
         case outgoingLanguageTranslation
@@ -276,6 +279,9 @@ public class SGSimpleSettings {
         Keys.storyStealthMode.rawValue: false,
         Keys.canUseStealthMode.rawValue: true,
         Keys.ghostMode.rawValue: false,
+        // MARK: Swiftgram (Disable Link Previews, Show Message ID)
+        Keys.disableLinkPreviews.rawValue: true,
+        Keys.showMessageId.rawValue: true,
         Keys.disableSwipeToRecordStory.rawValue: false,
         Keys.quickTranslateButton.rawValue: false,
         Keys.outgoingLanguageTranslation.rawValue: [:],
@@ -420,6 +426,13 @@ public class SGSimpleSettings {
     
     @UserDefault(key: Keys.ghostMode.rawValue)
     public var ghostMode: Bool
+    
+    // MARK: Swiftgram (Disable Link Previews, Show Message ID)
+    @UserDefault(key: Keys.disableLinkPreviews.rawValue)
+    public var disableLinkPreviews: Bool
+
+    @UserDefault(key: Keys.showMessageId.rawValue)
+    public var showMessageId: Bool
     
     @UserDefault(key: Keys.disableSwipeToRecordStory.rawValue)
     public var disableSwipeToRecordStory: Bool   

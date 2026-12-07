@@ -1598,6 +1598,11 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
         }
         //
         
+        // MARK: Swiftgram (Show Message ID)
+        if SGSimpleSettings.shared.showMessageId {
+            actions.append(sgMakeContextMenuAction(.copyMessageId(message: message), chatPresentationInterfaceState: chatPresentationInterfaceState, message: message))
+        }
+        
         var threadId: Int64?
         var threadMessageCount: Int = 0
         if case .peer = chatPresentationInterfaceState.chatLocation, let channel = chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel, case .group = channel.info {

@@ -4,6 +4,12 @@
 "Settings.GhostMode" = "وضع الشبح";
 "Settings.GhostMode.Notice" = "لن يرى الآخرون متى قرأت رسائلهم، ولا أنك متصل، ولا أنك تكتب، ولا أنك شاهدت قصصهم. المحادثات السرية لا تتأثر.";
 
+"Settings.Messages.Header" = "الرسائل";
+"Settings.DisableLinkPreviews" = "تعطيل معاينة الروابط";
+"Settings.DisableLinkPreviews.Notice" = "الروابط التي ترسلها لن تظهر لها بطاقة معاينة.";
+
+"ContextMenu.CopyMessageId" = "نسخ معرّف الرسالة";
+
 "Settings.Tabs.Header" = "تبويبات";
 "Settings.Tabs.HideTabBar" = "إخفاء شريط علامات التبويب";
 "Settings.Tabs.ShowContacts" = "إظهار تبويب جهات الاتصال";

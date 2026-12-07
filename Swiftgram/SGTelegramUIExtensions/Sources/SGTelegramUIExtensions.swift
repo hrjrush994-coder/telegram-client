@@ -97,6 +97,7 @@ func sgCanRevealContent(messages: [EngineRawMessage], context: AccountContext, c
 
 enum SGContextMenuActionFactory {
     case json(controllerInteraction: ChatControllerInteraction, context: AccountContext)
+    case copyMessageId(message: EngineRawMessage) // MARK: Swiftgram (Show Message ID)
     case saveToCloud(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
     case hideForwardName(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
 }
@@ -108,6 +109,13 @@ func sgMakeContextMenuAction(_ action: SGContextMenuActionFactory, chatPresentat
             return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Settings"), color: theme.actionSheet.primaryTextColor)
         }, action: { _, f in
             showMessageJson(controllerInteraction: controllerInteraction, chatPresentationInterfaceState: chatPresentationInterfaceState, message: message, context: context)
+            f(.default)
+        }))
+    case let .copyMessageId(message): // MARK: Swiftgram (Show Message ID)
+        return .action(ContextMenuActionItem(text: i18n("ContextMenu.CopyMessageId", chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
+            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Copy"), color: theme.actionSheet.primaryTextColor)
+        }, action: { _, f in
+            UIPasteboard.general.string = String(message.id.id)
             f(.default)
         }))
     case let .saveToCloud(interfaceInteraction, selectAll, isImage, messages):

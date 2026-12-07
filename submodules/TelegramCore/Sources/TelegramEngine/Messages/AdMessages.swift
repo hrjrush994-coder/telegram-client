@@ -376,28 +376,6 @@ private class AdMessagesHistoryContextImpl {
             }, forKey: "messages")
         }
 
-        public static func getCached(postbox: Postbox, peerId: PeerId) -> Signal<CachedState?, NoError> {
-            return postbox.transaction { transaction -> CachedState? in
-                let key = ValueBoxKey(length: 8)
-                key.setInt64(0, value: peerId.toInt64())
-                if let entry = transaction.retrieveItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.cachedAdMessageStates, key: key))?.get(CachedState.self) {
-                    return entry
-                } else {
-                    return nil
-                }
-            }
-        }
-
-        public static func setCached(transaction: Transaction, peerId: PeerId, state: CachedState?) {
-            let key = ValueBoxKey(length: 8)
-            key.setInt64(0, value: peerId.toInt64())
-            let id = ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.cachedAdMessageStates, key: key)
-            if let state = state, let entry = CodableEntry(state) {
-                transaction.putItemCacheEntry(id: id, entry: entry)
-            } else {
-                transaction.removeItemCacheEntry(id: id)
-            }
-        }
     }
     
     struct State: Equatable {
@@ -451,19 +429,9 @@ private class AdMessagesHistoryContextImpl {
 
         self.stateValue = State(interPostInterval: nil, messages: [])
 
+        // MARK: Swiftgram (Hide Ads): never restore cached sponsored messages.
         if messageId == nil {
-            self.state.set(CachedState.getCached(postbox: account.postbox, peerId: peerId)
-            |> mapToSignal { cachedState -> Signal<State, NoError> in
-                if let cachedState = cachedState, cachedState.timestamp >= Int32(Date().timeIntervalSince1970) - 5 * 60 {
-                    return account.postbox.transaction { transaction -> State in
-                        return State(interPostInterval: cachedState.interPostInterval, messages: cachedState.messages.compactMap { message -> Message? in
-                            return message.toMessage(peerId: peerId, transaction: transaction)
-                        })
-                    }
-                } else {
-                    return .single(State(interPostInterval: nil, messages: []))
-                }
-            })
+            self.state.set(.single(State(interPostInterval: nil, messages: [])))
         }
 
         if !activateManually {
@@ -477,116 +445,12 @@ private class AdMessagesHistoryContextImpl {
     }
     
     func activate() {
+        // MARK: Swiftgram (Hide Ads): sponsored messages are never fetched.
+        // The state stays empty, so no ads are ever shown.
         if self.isActivated {
             return
         }
         self.isActivated = true
-        
-        let peerId = self.peerId
-        let accountPeerId = self.account.peerId
-        let account = self.account
-        let messageId = self.messageId
-        
-        let signal: Signal<(interPostInterval: Int32?, startDelay: Int32?, betweenDelay: Int32?, messages: [Message]), NoError> = account.postbox.transaction { transaction -> Api.InputPeer? in
-            return transaction.getPeer(peerId).flatMap(apiInputPeer)
-        }
-        |> mapToSignal { inputPeer -> Signal<(interPostInterval: Int32?, startDelay: Int32?, betweenDelay: Int32?, messages: [Message]), NoError> in
-            guard let inputPeer else {
-                return .single((nil, nil, nil, []))
-            }
-            var flags: Int32 = 0
-            if let _ = messageId {
-                flags |= (1 << 0)
-            }
-            return account.network.request(Api.functions.messages.getSponsoredMessages(flags: flags, peer: inputPeer, msgId: messageId?.id))
-            |> map(Optional.init)
-            |> `catch` { _ -> Signal<Api.messages.SponsoredMessages?, NoError> in
-                return .single(nil)
-            }
-            |> mapToSignal { result -> Signal<(interPostInterval: Int32?, startDelay: Int32?, betweenDelay: Int32?, messages: [Message]), NoError> in
-                guard let result = result else {
-                    return .single((nil, nil, nil, []))
-                }
-
-                return account.postbox.transaction { transaction -> (interPostInterval: Int32?, startDelay: Int32?, betweenDelay: Int32?, messages: [Message]) in
-                    switch result {
-                    case let .sponsoredMessages(sponsoredMessagesData):
-                        let (postsBetween, startDelay, betweenDelay, messages, chats, users) = (sponsoredMessagesData.postsBetween, sponsoredMessagesData.startDelay, sponsoredMessagesData.betweenDelay, sponsoredMessagesData.messages, sponsoredMessagesData.chats, sponsoredMessagesData.users)
-                        let parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: users)
-                        updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
-
-                        var parsedMessages: [CachedMessage] = []
-
-                        for message in messages {
-                            switch message {
-                            case let .sponsoredMessage(sponsoredMessageData):
-                                let (flags, randomId, url, title, message, entities, apiPhoto, media, color, buttonText, sponsorInfo, additionalInfo, minDisplayDuration, maxDisplayDuration) = (sponsoredMessageData.flags, sponsoredMessageData.randomId, sponsoredMessageData.url, sponsoredMessageData.title, sponsoredMessageData.message, sponsoredMessageData.entities, sponsoredMessageData.photo, sponsoredMessageData.media, sponsoredMessageData.color, sponsoredMessageData.buttonText, sponsoredMessageData.sponsorInfo, sponsoredMessageData.additionalInfo, sponsoredMessageData.minDisplayDuration, sponsoredMessageData.maxDisplayDuration)
-                                var parsedEntities: [MessageTextEntity] = []
-                                if let entities = entities {
-                                    parsedEntities = messageTextEntitiesFromApiEntities(entities)
-                                }
-                                
-                                let isRecommended = (flags & (1 << 5)) != 0
-                                let canReport = (flags & (1 << 12)) != 0
-                                
-                                var nameColorIndex: Int32?
-                                var backgroundEmojiId: Int64?
-                                if let color {
-                                    switch color {
-                                    case let .peerColor(peerColorData):
-                                        let (color, backgroundEmojiIdValue) = (peerColorData.color, peerColorData.backgroundEmojiId)
-                                        nameColorIndex = color
-                                        backgroundEmojiId = backgroundEmojiIdValue
-                                    default:
-                                        break
-                                    }
-                                }
-                                
-                                let photo = apiPhoto.flatMap { telegramMediaImageFromApiPhoto($0) }
-                                let contentMedia = textMediaAndExpirationTimerFromApiMedia(media, peerId).media
-                                
-                                parsedMessages.append(CachedMessage(
-                                    opaqueId: randomId.makeData(),
-                                    messageType: isRecommended ? .recommended : .sponsored,
-                                    title: title,
-                                    text: message,
-                                    textEntities: parsedEntities,
-                                    media: photo.flatMap { [$0] } ?? [],
-                                    contentMedia: contentMedia.flatMap { [$0] } ?? [],
-                                    color: nameColorIndex.flatMap { PeerNameColor(rawValue: $0) },
-                                    backgroundEmojiId: backgroundEmojiId,
-                                    url: url,
-                                    buttonText: buttonText,
-                                    sponsorInfo: sponsorInfo,
-                                    additionalInfo: additionalInfo,
-                                    canReport: canReport,
-                                    minDisplayDuration: minDisplayDuration,
-                                    maxDisplayDuration: maxDisplayDuration
-                                ))
-                            }
-                        }
-
-                        if messageId == nil {
-                            CachedState.setCached(transaction: transaction, peerId: peerId, state: CachedState(timestamp: Int32(Date().timeIntervalSince1970), interPostInterval: postsBetween, messages: parsedMessages))
-                        }
-                        
-                        return (postsBetween, startDelay, betweenDelay, parsedMessages.compactMap { message -> Message? in
-                            return message.toMessage(peerId: peerId, transaction: transaction)
-                        })
-                    case .sponsoredMessagesEmpty:
-                        return (nil, nil, nil, [])
-                    }
-                }
-            }
-        }
-        
-        self.disposable.set((signal
-        |> deliverOn(self.queue)).start(next: { [weak self] interPostInterval, startDelay, betweenDelay, messages in
-            guard let strongSelf = self else {
-                return
-            }
-            strongSelf.stateValue = State(interPostInterval: interPostInterval, startDelay: startDelay, betweenDelay: betweenDelay, messages: messages)
-        }))
     }
 
     func markAsSeen(opaqueId: Data) {
