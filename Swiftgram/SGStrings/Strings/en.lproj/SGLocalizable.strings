@@ -20,6 +20,9 @@
 "Settings.DeleteAlert.Notice" = "Show a notification the moment someone deletes a message.";
 "Settings.BypassViewOnce" = "Keep View-Once Media";
 "Settings.BypassViewOnce.Notice" = "View-once photos and videos never disappear: they are not reported as viewed, and you can save them from the chat. Secret chats are not affected.";
+"Settings.BypassCopyProtection" = "Bypass Copy Restrictions";
+"Settings.BypassCopyProtection.Notice" = "Forward, save and copy messages from restricted channels and groups, and save stories and profile photos. Secret chats are not affected.";
+"Profile.SavePhoto" = "Save Profile Photo";
 
 "Message.Deleted" = "Deleted";
 "DeleteAlert.Body" = "%@ deleted a message";

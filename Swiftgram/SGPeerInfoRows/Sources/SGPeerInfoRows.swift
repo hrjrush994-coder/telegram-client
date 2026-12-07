@@ -1,5 +1,8 @@
 import SGSimpleSettings
 import SGStrings
+import SaveToCameraRoll // MARK: Swiftgram (Profile Photo Save)
+import SwiftSignalKit // MARK: Swiftgram (Profile Photo Save)
+import UndoUI // MARK: Swiftgram (Profile Photo Save)
 import CountrySelectionUI
 import Foundation
 import UIKit
@@ -7,6 +10,21 @@ import AccountContext
 import TelegramPresentationData
 import TelegramCore
 import TelegramStringFormatting
+
+// MARK: Swiftgram (Profile Photo Save)
+/// The peer's full profile photo (all sizes) from the cached peer data, if any.
+func sgProfilePhotoImage(data: PeerInfoScreenData) -> TelegramMediaImage? {
+    if let cachedUserData = data.cachedData as? CachedUserData {
+        if case let .known(photo) = cachedUserData.photo {
+            return photo
+        }
+    } else if let cachedChannelData = data.cachedData as? CachedChannelData {
+        return cachedChannelData.photo
+    } else if let cachedGroupData = data.cachedData as? CachedGroupData {
+        return cachedGroupData.photo
+    }
+    return nil
+}
 
 func sgPeerInfoProfileItems(nearestChatParticipant: (String?, Int32?), data: PeerInfoScreenData, context: AccountContext, presentationData: PresentationData, interaction: PeerInfoInteraction, isMyProfile: Bool) -> [PeerInfoScreenItem] {
     var items: [PeerInfoScreenItem] = []
@@ -30,6 +48,21 @@ func sgPeerInfoProfileItems(nearestChatParticipant: (String?, Int32?), data: Pee
             interaction.openSgContextMenu(node, gesture, .copy(text: idText, copyTitle: i18n("Chat.ID.Copy", presentationData.strings.baseLanguageCode), copiedTitle: i18n("Chat.ID.Copied", presentationData.strings.baseLanguageCode)))
         }, requestLayout: { _ in
             interaction.requestLayout(false)
+        }))
+        itemId += 1
+    }
+
+    // MARK: Swiftgram (Profile Photo Save): save the peer's profile photo in full quality.
+    if let peer = data.peer, let photo = sgProfilePhotoImage(data: data) {
+        items.append(PeerInfoScreenActionItem(id: itemId, text: i18n("Profile.SavePhoto", presentationData.strings.baseLanguageCode), color: .accent, action: {
+            let peerReference = PeerReference(peer)
+            let _ = (saveToCameraRoll(context: context, userLocation: .peer(peer.id), mediaReference: .avatarList(peer: peerReference, media: photo))
+                     |> deliverOnMainQueue).startStandalone(completed: {
+                Queue.mainQueue().after(0.2) {
+                    let updatedPresentationData = context.sharedContext.currentPresentationData.with { $0 }
+                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: updatedPresentationData, content: .mediaSaved(text: updatedPresentationData.strings.Gallery_ImageSaved), elevatedLayout: false, animateInAsReplacement: false, action: { _ in return true }), nil)
+                }
+            })
         }))
         itemId += 1
     }

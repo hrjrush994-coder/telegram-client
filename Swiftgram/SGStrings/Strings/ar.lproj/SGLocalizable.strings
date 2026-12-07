@@ -18,6 +18,9 @@
 "Settings.DeleteAlert.Notice" = "إظهار إشعار فور حذف أحد الأشخاص رسالة.";
 "Settings.BypassViewOnce" = "الاحتفاظ بوسائط العرض مرة واحدة";
 "Settings.BypassViewOnce.Notice" = "الصور والفيديوهات التي تُعرض مرة واحدة لا تختفي أبدًا: لا يتم الإبلاغ عن مشاهدتها، ويمكنك حفظها من المحادثة. المحادثات السرية لا تتأثر.";
+"Settings.BypassCopyProtection" = "تجاوز قيود النسخ";
+"Settings.BypassCopyProtection.Notice" = "أعد توجيه الرسائل واحفظها وانسخها من القنوات والمجموعات المقيدة، واحفظ القصص وصور الملف الشخصي. المحادثات السرية لا تتأثر.";
+"Profile.SavePhoto" = "حفظ صورة الملف الشخصي";
 
 "Message.Deleted" = "محذوفة";
 "DeleteAlert.Body" = "حذف %@ رسالة";

@@ -122,6 +122,8 @@ public class SGSimpleSettings {
         case deleteAlert
         // MARK: Swiftgram (View-Once Bypass)
         case bypassViewOnce
+        // MARK: Swiftgram (Copy Bypass)
+        case bypassCopyProtection
         case disableSwipeToRecordStory
         case quickTranslateButton
         case outgoingLanguageTranslation
@@ -296,6 +298,8 @@ public class SGSimpleSettings {
         Keys.deleteAlert.rawValue: true,
         // MARK: Swiftgram (View-Once Bypass)
         Keys.bypassViewOnce.rawValue: true,
+        // MARK: Swiftgram (Copy Bypass)
+        Keys.bypassCopyProtection.rawValue: true,
         Keys.disableSwipeToRecordStory.rawValue: false,
         Keys.quickTranslateButton.rawValue: false,
         Keys.outgoingLanguageTranslation.rawValue: [:],
@@ -462,6 +466,10 @@ public class SGSimpleSettings {
     // MARK: Swiftgram (View-Once Bypass)
     @UserDefault(key: Keys.bypassViewOnce.rawValue)
     public var bypassViewOnce: Bool
+
+    // MARK: Swiftgram (Copy Bypass)
+    @UserDefault(key: Keys.bypassCopyProtection.rawValue)
+    public var bypassCopyProtection: Bool
 
     @UserDefault(key: Keys.disableSwipeToRecordStory.rawValue)
     public var disableSwipeToRecordStory: Bool   

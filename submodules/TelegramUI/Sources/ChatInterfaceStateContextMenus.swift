@@ -370,9 +370,18 @@ func updatedChatEditInterfaceMessageState(context: AccountContext, state: ChatPr
     )
 }
 
+// MARK: Swiftgram (Copy Bypass)
+/// When the copy-protection bypass is on, a cloud message's copy protection is ignored,
+/// so Forward / Save / Copy are offered for restricted channels and groups. Secret chats
+/// are not affected, and view-once media still cannot be forwarded (containsSecretMedia
+/// is checked separately).
+func sgBypassCopyProtection(for message: EngineRawMessage) -> Bool {
+    return SGSimpleSettings.shared.bypassCopyProtection && message.id.peerId.namespace != Namespaces.Peer.SecretChat
+}
+
 private func ephemeralReplacementContextMenuItems(chatPresentationInterfaceState: ChatPresentationInterfaceState, context: AccountContext, message: EngineRawMessage, controllerInteraction: ChatControllerInteraction, interfaceInteraction: ChatPanelInterfaceInteraction) -> Signal<ContextController.Items, NoError> {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-    let isCopyProtected = chatPresentationInterfaceState.copyProtectionEnabled || message.isCopyProtected()
+    let isCopyProtected = (chatPresentationInterfaceState.copyProtectionEnabled || message.isCopyProtected()) && !sgBypassCopyProtection(for: message) // MARK: Swiftgram (Copy Bypass)
     let replacementMessage = message.activeEphemeralReplacementMessage
 
     var richMessageInstantPage: InstantPage?
@@ -1361,7 +1370,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
-        let isCopyProtected = chatPresentationInterfaceState.copyProtectionEnabled || message.isCopyProtected()
+        let isCopyProtected = (chatPresentationInterfaceState.copyProtectionEnabled || message.isCopyProtected()) && !sgBypassCopyProtection(for: message) // MARK: Swiftgram (Copy Bypass)
         if !messageText.isEmpty || richMessageMarkdown != nil || (resourceAvailable && isImage) || diceEmoji != nil {
             if !isExpired {
                 if !isPoll {
@@ -2786,11 +2795,13 @@ func chatAvailableMessageActionsImpl(engine: TelegramEngine, accountPeerId: Engi
                     }
                 }
                 
-                if message.isCopyProtected() || message.containsSecretMedia {
+                // MARK: Swiftgram (Copy Bypass): copy protection is ignored when the bypass is on;
+                // view-once/secret media still blocks Forward.
+                if (message.isCopyProtected() && !sgBypassCopyProtection(for: message)) || message.containsSecretMedia {
                     isCopyProtected = true
                 }
                 
-                if isPeerCopyProtected(message.id.peerId) == true {
+                if isPeerCopyProtected(message.id.peerId) == true && !sgBypassCopyProtection(for: message) { // MARK: Swiftgram (Copy Bypass)
                     isCopyProtected = true
                 }
                 
@@ -2908,7 +2919,7 @@ func chatAvailableMessageActionsImpl(engine: TelegramEngine, accountPeerId: Engi
                             }
                         }
                         if !message.containsSecretMedia && !isAction && !isShareProtected {
-                            if message.id.peerId.namespace != Namespaces.Peer.SecretChat && !message.isCopyProtected() {
+                            if message.id.peerId.namespace != Namespaces.Peer.SecretChat && (!message.isCopyProtected() || sgBypassCopyProtection(for: message)) { // MARK: Swiftgram (Copy Bypass)
                                 if !(message.flags.isSending || message.flags.contains(.Failed)) {
                                     optionsMap[id]!.insert(.forward)
                                 }
@@ -2924,7 +2935,7 @@ func chatAvailableMessageActionsImpl(engine: TelegramEngine, accountPeerId: Engi
                         }
                     } else if let group = peer as? TelegramGroup {
                         if message.id.peerId.namespace != Namespaces.Peer.SecretChat && !message.containsSecretMedia {
-                            if !isAction && !message.isCopyProtected() && !isShareProtected {
+                            if !isAction && (!message.isCopyProtected() || sgBypassCopyProtection(for: message)) && !isShareProtected { // MARK: Swiftgram (Copy Bypass)
                                 if !(message.flags.isSending || message.flags.contains(.Failed)) {
                                     optionsMap[id]!.insert(.forward)
                                 }
