@@ -2,6 +2,7 @@ import SGDebugUI
 import SGSettingsUI
 import SGStrings
 import UndoUI
+import AlertUI // MARK: Swiftgram (Anti-Delete / Edit History)
 //
 import AccountContext
 import ContactListUI
@@ -98,6 +99,7 @@ func sgCanRevealContent(messages: [EngineRawMessage], context: AccountContext, c
 enum SGContextMenuActionFactory {
     case json(controllerInteraction: ChatControllerInteraction, context: AccountContext)
     case copyMessageId(message: EngineRawMessage) // MARK: Swiftgram (Show Message ID)
+    case editHistory(message: EngineRawMessage, controllerInteraction: ChatControllerInteraction, context: AccountContext) // MARK: Swiftgram (Anti-Delete / Edit History)
     case saveToCloud(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
     case hideForwardName(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
 }
@@ -116,6 +118,25 @@ func sgMakeContextMenuAction(_ action: SGContextMenuActionFactory, chatPresentat
             return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Copy"), color: theme.actionSheet.primaryTextColor)
         }, action: { _, f in
             UIPasteboard.general.string = String(message.id.id)
+            f(.default)
+        }))
+    case let .editHistory(message, controllerInteraction, context): // MARK: Swiftgram (Anti-Delete / Edit History)
+        return .action(ContextMenuActionItem(text: i18n("ContextMenu.EditHistory", chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
+            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Edit"), color: theme.actionSheet.primaryTextColor)
+        }, action: { _, f in
+            let lang = chatPresentationInterfaceState.strings.baseLanguageCode
+            let versions = message.editHistory ?? []
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateStyle = .medium
+            dateFormatter.timeStyle = .short
+            let text = versions.enumerated().map { (index, version) in
+                let date = dateFormatter.string(from: Date(timeIntervalSince1970: TimeInterval(version.date)))
+                return "\(index + 1). \(date)\n\(version.text)"
+            }.joined(separator: "\n\n")
+            let controller = textAlertController(context: context, title: i18n("ContextMenu.EditHistory", lang), text: text, actions: [TextAlertAction(type: .defaultAction, title: chatPresentationInterfaceState.strings.Common_OK, action: {})])
+            if let navigationController = controllerInteraction.navigationController(), let viewController = navigationController.viewControllers.last as? ViewController {
+                viewController.present(controller, in: .window(.root))
+            }
             f(.default)
         }))
     case let .saveToCloud(interfaceInteraction, selectAll, isImage, messages):

@@ -1602,6 +1602,11 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
         if SGSimpleSettings.shared.showMessageId {
             actions.append(sgMakeContextMenuAction(.copyMessageId(message: message), chatPresentationInterfaceState: chatPresentationInterfaceState, message: message))
         }
+
+        // MARK: Swiftgram (Anti-Delete / Edit History)
+        if message.editHistory != nil {
+            actions.append(sgMakeContextMenuAction(.editHistory(message: message, controllerInteraction: controllerInteraction, context: context), chatPresentationInterfaceState: chatPresentationInterfaceState, message: message))
+        }
         
         var threadId: Int64?
         var threadMessageCount: Int = 0

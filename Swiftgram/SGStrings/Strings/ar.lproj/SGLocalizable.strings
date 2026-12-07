@@ -11,6 +11,16 @@
 "Settings.LocalPremium" = "بريميوم محلي";
 "Settings.LocalPremium.Notice" = "يفتح حدود بريميوم والمزايا التي تعمل على الجهاز. مزايا بريميوم التي تعتمد على الخادم (رفع ٤ غيغابايت، تنزيل أسرع، النسخ الصوتي من الخادم) ما زالت تحتاج اشتراكًا حقيقيًا.";
 
+"Settings.AntiDelete.Header" = "منع الحذف";
+"Settings.AntiDelete" = "الاحتفاظ بالرسائل المحذوفة";
+"Settings.AntiDelete.Notice" = "الرسائل التي يحذفها الآخرون تبقى ظاهرة لك ومُعلَّمة بأنها محذوفة. المحادثات السرية لا تتأثر.";
+"Settings.DeleteAlert" = "تنبيه عند حذف رسالة";
+"Settings.DeleteAlert.Notice" = "إظهار إشعار فور حذف أحد الأشخاص رسالة.";
+
+"Message.Deleted" = "محذوفة";
+"DeleteAlert.Body" = "حذف %@ رسالة";
+"ContextMenu.EditHistory" = "عرض سجل التعديلات";
+
 "ContextMenu.CopyMessageId" = "نسخ معرّف الرسالة";
 
 "Settings.Tabs.Header" = "تبويبات";

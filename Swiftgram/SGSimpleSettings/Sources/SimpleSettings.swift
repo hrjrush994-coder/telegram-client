@@ -117,6 +117,9 @@ public class SGSimpleSettings {
         case showMessageId
         // MARK: Swiftgram (Local Premium)
         case localPremium
+        // MARK: Swiftgram (Anti-Delete)
+        case antiDelete
+        case deleteAlert
         case disableSwipeToRecordStory
         case quickTranslateButton
         case outgoingLanguageTranslation
@@ -286,6 +289,9 @@ public class SGSimpleSettings {
         Keys.showMessageId.rawValue: true,
         // MARK: Swiftgram (Local Premium)
         Keys.localPremium.rawValue: true,
+        // MARK: Swiftgram (Anti-Delete)
+        Keys.antiDelete.rawValue: true,
+        Keys.deleteAlert.rawValue: true,
         Keys.disableSwipeToRecordStory.rawValue: false,
         Keys.quickTranslateButton.rawValue: false,
         Keys.outgoingLanguageTranslation.rawValue: [:],
@@ -441,7 +447,14 @@ public class SGSimpleSettings {
     // MARK: Swiftgram (Local Premium)
     @UserDefault(key: Keys.localPremium.rawValue)
     public var localPremium: Bool
-    
+
+    // MARK: Swiftgram (Anti-Delete)
+    @UserDefault(key: Keys.antiDelete.rawValue)
+    public var antiDelete: Bool
+
+    @UserDefault(key: Keys.deleteAlert.rawValue)
+    public var deleteAlert: Bool
+
     @UserDefault(key: Keys.disableSwipeToRecordStory.rawValue)
     public var disableSwipeToRecordStory: Bool   
     

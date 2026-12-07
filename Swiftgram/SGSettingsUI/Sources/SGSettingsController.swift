@@ -44,6 +44,7 @@ private enum SGControllerSection: Int32, SGItemListSection {
     case accountColors
     case other
     case messages // MARK: Swiftgram (Disable Link Previews)
+    case antiDelete // MARK: Swiftgram (Anti-Delete)
 }
 
 private enum SGBoolSetting: String {
@@ -114,6 +115,8 @@ private enum SGBoolSetting: String {
     case ghostMode
     case disableLinkPreviews // MARK: Swiftgram (Disable Link Previews)
     case localPremium // MARK: Swiftgram (Local Premium)
+    case antiDelete // MARK: Swiftgram (Anti-Delete)
+    case deleteAlert // MARK: Swiftgram (Anti-Delete)
 }
 
 private enum SGOneFromManySetting: String {
@@ -170,6 +173,13 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.notice(id: id.count, section: .messages, text: i18n("Settings.DisableLinkPreviews.Notice", lang)))
     entries.append(.toggle(id: id.count, section: .messages, settingName: .localPremium, value: SGSimpleSettings.shared.localPremium, text: i18n("Settings.LocalPremium", lang), enabled: true)) // MARK: Swiftgram (Local Premium)
     entries.append(.notice(id: id.count, section: .messages, text: i18n("Settings.LocalPremium.Notice", lang)))
+
+    // MARK: Swiftgram (Anti-Delete)
+    entries.append(.header(id: id.count, section: .antiDelete, text: i18n("Settings.AntiDelete.Header", lang), badge: nil))
+    entries.append(.toggle(id: id.count, section: .antiDelete, settingName: .antiDelete, value: SGSimpleSettings.shared.antiDelete, text: i18n("Settings.AntiDelete", lang), enabled: true))
+    entries.append(.notice(id: id.count, section: .antiDelete, text: i18n("Settings.AntiDelete.Notice", lang)))
+    entries.append(.toggle(id: id.count, section: .antiDelete, settingName: .deleteAlert, value: SGSimpleSettings.shared.deleteAlert, text: i18n("Settings.DeleteAlert", lang), enabled: true))
+    entries.append(.notice(id: id.count, section: .antiDelete, text: i18n("Settings.DeleteAlert.Notice", lang)))
     
     
     if SGSimpleSettings.shared.canUseNY {
@@ -444,6 +454,10 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             SGSimpleSettings.shared.disableLinkPreviews = value
         case .localPremium: // MARK: Swiftgram (Local Premium)
             SGSimpleSettings.shared.localPremium = value
+        case .antiDelete: // MARK: Swiftgram (Anti-Delete)
+            SGSimpleSettings.shared.antiDelete = value
+        case .deleteAlert: // MARK: Swiftgram (Anti-Delete)
+            SGSimpleSettings.shared.deleteAlert = value
         case .disableSwipeToRecordStory:
             SGSimpleSettings.shared.disableSwipeToRecordStory = value
         case .quickTranslateButton:

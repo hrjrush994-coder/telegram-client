@@ -187,6 +187,23 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
             if let previousEphemeralReplacement, !updated.contains(where: { $0 is EphemeralReplacementMessageAttribute }) {
                 updated.append(previousEphemeralReplacement)
             }
+            // MARK: Swiftgram (Anti-Delete): a deleted/edit-history marker survives a
+            // server-driven refresh of the message (the server never carries these markers).
+            var previousDeleted: DeletedMessageAttribute?
+            var previousEditHistory: EditHistoryMessageAttribute?
+            for attribute in previous {
+                if let attribute = attribute as? DeletedMessageAttribute {
+                    previousDeleted = attribute
+                } else if let attribute = attribute as? EditHistoryMessageAttribute {
+                    previousEditHistory = attribute
+                }
+            }
+            if let previousDeleted, !updated.contains(where: { $0 is DeletedMessageAttribute }) {
+                updated.append(previousDeleted)
+            }
+            if let previousEditHistory, !updated.contains(where: { $0 is EditHistoryMessageAttribute }) {
+                updated.append(previousEditHistory)
+            }
         },
         decodeMessageThreadInfo: { entry in
             guard let data = entry.get(MessageHistoryThreadData.self) else {

@@ -13,6 +13,16 @@
 "Settings.LocalPremium" = "Local Premium";
 "Settings.LocalPremium.Notice" = "Unlocks Premium limits and client-side features on this device. Server-side Premium (4 GB uploads, faster downloads, server transcription) still needs a real subscription.";
 
+"Settings.AntiDelete.Header" = "ANTI-DELETE";
+"Settings.AntiDelete" = "Keep Deleted Messages";
+"Settings.AntiDelete.Notice" = "Messages others delete stay visible to you, marked as deleted. Secret chats are not affected.";
+"Settings.DeleteAlert" = "Alert on Deleted Message";
+"Settings.DeleteAlert.Notice" = "Show a notification the moment someone deletes a message.";
+
+"Message.Deleted" = "Deleted";
+"DeleteAlert.Body" = "%@ deleted a message";
+"ContextMenu.EditHistory" = "View Edit History";
+
 "ContextMenu.CopyMessageId" = "Copy Message ID";
 
 "Settings.Tabs.Header" = "TABS";

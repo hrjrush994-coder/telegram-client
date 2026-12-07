@@ -1,9 +1,11 @@
 // MARK: Swiftgram
 import SGStrings
+import SGSimpleSettings
 //
 
 import Foundation
 import UIKit
+import UserNotifications // MARK: Swiftgram (Anti-Delete)
 import Intents
 import TelegramPresentationData
 import TelegramUIPreferences
@@ -152,6 +154,7 @@ final class AuthorizedApplicationContext {
     private var presentationDataDisposable: Disposable?
     private var displayAlertsDisposable: Disposable?
     private var removeNotificationsDisposable: Disposable?
+    private var deletedMessageEventsSubscriptionId: UUID? // MARK: Swiftgram (Anti-Delete)
     
     private var applicationInForegroundDisposable: Disposable?
     
@@ -779,7 +782,15 @@ final class AuthorizedApplicationContext {
                 }
             }
         })
-        
+
+        // MARK: Swiftgram (Anti-Delete): instant local notification when someone deletes a
+        // message that anti-delete kept. The event is posted on the Postbox queue; hop to main.
+        self.deletedMessageEventsSubscriptionId = SGDeletedMessageEvents.shared.subscribe { [weak self] event in
+            DispatchQueue.main.async {
+                self?.postDeletedMessageNotification(event: event)
+            }
+        }
+
         self.removeNotificationsDisposable = (context.account.stateManager.appliedIncomingReadMessages
         |> deliverOnMainQueue).start(next: { [weak self] ids in
             if let strongSelf = self {
@@ -878,6 +889,9 @@ final class AuthorizedApplicationContext {
         self.passcodeStatusDisposable.dispose()
         self.displayAlertsDisposable?.dispose()
         self.removeNotificationsDisposable?.dispose()
+        if let deletedMessageEventsSubscriptionId = self.deletedMessageEventsSubscriptionId {
+            SGDeletedMessageEvents.shared.unsubscribe(deletedMessageEventsSubscriptionId)
+        }
         self.presentationDataDisposable?.dispose()
         self.enablePostboxTransactionsDiposable?.dispose()
         self.termsOfServiceProceedToBotDisposable.dispose()
@@ -886,6 +900,23 @@ final class AuthorizedApplicationContext {
         self.scheduledCallPeerDisposable.dispose()
     }
     
+    // MARK: Swiftgram (Anti-Delete)
+    func postDeletedMessageNotification(event: SGKeptDeletedMessage) {
+        let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
+        let lang = presentationData.strings.baseLanguageCode
+        var body = "DeleteAlert.Body".i18n(lang, args: event.authorName)
+        if !event.text.isEmpty {
+            let preview = event.text.count > 120 ? String(event.text.prefix(120)) + "…" : event.text
+            body += "\n" + preview
+        }
+        let content = UNMutableNotificationContent()
+        content.title = event.peerName
+        content.body = body
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "sg-deleted-message-\(UUID().uuidString)", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
+    }
+
     func openNotificationSettings() {
         self.rootController.pushViewController(notificationsAndSoundsController(context: self.context, exceptionsList: nil))
     }

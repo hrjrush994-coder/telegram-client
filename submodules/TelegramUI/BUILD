@@ -92,6 +92,9 @@ swift_library(
     copts = [
         "-warnings-as-errors",
     ],
+    sdk_frameworks = [
+        "UserNotifications", # MARK: Swiftgram (Anti-Delete)
+    ],
     # DEBUG builds only: widget-sandbox's conformance set and the client's game examples, for Debug Settings' widget insertion
     # (DebugSettingsUI/Sources/WidgetDebugPosts.swift reads them from this framework's bundle).
     data = select({

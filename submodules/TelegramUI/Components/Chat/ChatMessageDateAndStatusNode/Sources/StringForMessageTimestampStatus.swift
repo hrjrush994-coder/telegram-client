@@ -6,6 +6,7 @@ import TelegramStringFormatting
 import TextFormat
 import LocalizedPeerData
 import AccountContext
+import SGStrings // MARK: Swiftgram
 
 public enum MessageTimestampStatusFormat {
     case full
@@ -257,6 +258,11 @@ public func stringForMessageTimestampStatus(
             dateText = "\(authorTitle), \(dateText)"
         }
     }
-    
+
+    // MARK: Swiftgram (Anti-Delete): a message the sender deleted, kept locally.
+    if message.isDeletedBySender {
+        dateText = "\("Message.Deleted".i18n(strings.baseLanguageCode)) \(dateText)"
+    }
+
     return dateText
 }

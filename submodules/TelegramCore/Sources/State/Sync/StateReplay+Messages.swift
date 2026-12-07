@@ -4,6 +4,7 @@ import SwiftSignalKit
 internal import TelegramApi
 import MtProtoKit
 import EncryptionProvider
+import SGSimpleSettings // MARK: Swiftgram
 
 /// Messages: added (to a history, scheduled, quick replies), edited and deleted, and ephemeral replacements; what hangs
 /// off a message: polls, media and web pages, pins, views, reactions, transcriptions, extended media; drafts and
@@ -273,22 +274,119 @@ extension ReplayContext {
         deleteEphemeralMessages(transaction: transaction, peerId: peerId, ids: ids)
     }
     
-    func applyDeleteMessagesWithGlobalIds(_ ids: [Int32]) {
-        var resourceIds: [MediaResourceId] = []
-        transaction.deleteMessagesWithGlobalIds(ids, forEachMedia: { media in
-            addMessageMediaResourceIdsToRemove(media: media, resourceIds: &resourceIds)
-        })
-        if !resourceIds.isEmpty {
-            let _ = mediaBox.removeCachedResources(Array(Set(resourceIds)), force: true).start()
+    // MARK: Swiftgram (Anti-Delete)
+    /// A peer's display name for the delete alert.
+    func sgDisplayName(for peer: Peer?) -> String {
+        switch peer {
+        case let user as TelegramUser:
+            let name = user.nameOrPhone
+            if !name.isEmpty {
+                return name
+            } else if let username = user.username, !username.isEmpty {
+                return "@\(username)"
+            } else {
+                return "Telegram"
+            }
+        case let group as TelegramGroup:
+            return group.title
+        case let channel as TelegramChannel:
+            return channel.title
+        default:
+            return "Telegram"
         }
-        deletedMessageIds.append(contentsOf: ids.map { .global($0) })
     }
-    
-    func applyDeleteMessages(_ ids: [MessageId]) {
-        _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: ids, manualAddMessageThreadStatsDifference: { id, add, remove in
-            self.addMessageThreadStatsDifference(threadKey: id, remove: remove, addedMessagePeer: nil, addedMessageId: nil, isOutgoing: false)
+
+    /// Keeps a cloud message its sender deleted instead of removing it: marks it with
+    /// `DeletedMessageAttribute` (the UI shows it as deleted) and reports it on
+    /// `SGDeletedMessageEvents` for the delete alert. Media is NOT removed from the cache, so a
+    /// kept message's photo/video stays viewable. Returns true when the message was kept.
+    /// Secret chats are never kept: reading there drives the autoremove countdown, and their
+    /// deletes are protocol-level.
+    func markMessageAsDeletedBySender(_ id: MessageId, deletedAt: Int32) -> Bool {
+        guard id.namespace == Namespaces.Message.Cloud else {
+            return false
+        }
+        guard let message = transaction.getMessage(id), message.deletedAt == nil else {
+            return false
+        }
+        var attributes = message.attributes
+        attributes.removeAll(where: { $0 is DeletedMessageAttribute })
+        attributes.append(DeletedMessageAttribute(deletedAt: deletedAt))
+        transaction.updateMessage(id, update: { _ in
+            return .update(StoreMessage(updating: message, attributes: attributes, tags: message.tags))
         })
-        deletedMessageIds.append(contentsOf: ids.map { .messageId($0) })
+        if SGSimpleSettings.shared.deleteAlert {
+            let peerName = sgDisplayName(for: transaction.getPeer(message.id.peerId))
+            let authorName = message.author.flatMap { sgDisplayName(for: $0) } ?? peerName
+            SGDeletedMessageEvents.shared.post(SGKeptDeletedMessage(peerId: message.id.peerId.toInt64(), peerName: peerName, authorName: authorName, text: message.text, deletedAt: deletedAt))
+        }
+        return true
+    }
+
+    func applyDeleteMessagesWithGlobalIds(_ ids: [Int32]) {
+        if SGSimpleSettings.shared.antiDelete {
+            let deletedAt = Int32(Date().timeIntervalSince1970)
+            let messageIds = transaction.messageIdsForGlobalIds(ids)
+            var keptGlobalIds = Set<Int32>()
+            for id in messageIds {
+                // For cloud chats the global id is the message's numeric id.
+                if markMessageAsDeletedBySender(id, deletedAt: deletedAt) {
+                    keptGlobalIds.insert(id.id)
+                } else if transaction.getMessage(id)?.deletedAt != nil {
+                    // Already kept by an earlier delete: keep it, do not re-notify.
+                    keptGlobalIds.insert(id.id)
+                }
+            }
+            // Everything not kept (secret chats, messages never stored here) still deletes.
+            let remaining = ids.filter { !keptGlobalIds.contains($0) }
+            if !remaining.isEmpty {
+                var resourceIds: [MediaResourceId] = []
+                transaction.deleteMessagesWithGlobalIds(remaining, forEachMedia: { media in
+                    addMessageMediaResourceIdsToRemove(media: media, resourceIds: &resourceIds)
+                })
+                if !resourceIds.isEmpty {
+                    let _ = mediaBox.removeCachedResources(Array(Set(resourceIds)), force: true).start()
+                }
+                deletedMessageIds.append(contentsOf: remaining.map { .global($0) })
+            }
+        } else {
+            var resourceIds: [MediaResourceId] = []
+            transaction.deleteMessagesWithGlobalIds(ids, forEachMedia: { media in
+                addMessageMediaResourceIdsToRemove(media: media, resourceIds: &resourceIds)
+            })
+            if !resourceIds.isEmpty {
+                let _ = mediaBox.removeCachedResources(Array(Set(resourceIds)), force: true).start()
+            }
+            deletedMessageIds.append(contentsOf: ids.map { .global($0) })
+        }
+    }
+
+    func applyDeleteMessages(_ ids: [MessageId]) {
+        if SGSimpleSettings.shared.antiDelete {
+            let deletedAt = Int32(Date().timeIntervalSince1970)
+            var remaining: [MessageId] = []
+            for id in ids {
+                if markMessageAsDeletedBySender(id, deletedAt: deletedAt) {
+                    continue
+                }
+                if transaction.getMessage(id)?.deletedAt != nil {
+                    // Already kept by an earlier delete: keep it, do not re-notify.
+                    continue
+                }
+                remaining.append(id)
+            }
+            if !remaining.isEmpty {
+                _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: remaining, manualAddMessageThreadStatsDifference: { id, add, remove in
+                    self.addMessageThreadStatsDifference(threadKey: id, remove: remove, addedMessagePeer: nil, addedMessageId: nil, isOutgoing: false)
+                })
+                deletedMessageIds.append(contentsOf: remaining.map { .messageId($0) })
+            }
+        } else {
+            _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: ids, manualAddMessageThreadStatsDifference: { id, add, remove in
+                self.addMessageThreadStatsDifference(threadKey: id, remove: remove, addedMessagePeer: nil, addedMessageId: nil, isOutgoing: false)
+            })
+            deletedMessageIds.append(contentsOf: ids.map { .messageId($0) })
+        }
     }
     
     func applyUpdateMinAvailableMessage(_ id: MessageId) {
@@ -317,7 +415,18 @@ extension ReplayContext {
                 generatedEvent = reactionGeneratedEvent(previousMessage.reactionsAttribute, message.reactionsAttribute, message: message, transaction: transaction)
             }
 
-            return .update(mergedServerMessageUpdate(previous: previousMessage, updated: message))
+            var updated = mergedServerMessageUpdate(previous: previousMessage, updated: message)
+            // MARK: Swiftgram (Anti-Delete / Edit History): keep the text this edit replaces,
+            // so the previous versions stay readable.
+            if previousMessage.text != message.text, !previousMessage.text.isEmpty {
+                var versions = previousMessage.editHistory ?? []
+                versions.append(EditHistoryMessageAttribute.Version(text: previousMessage.text, date: Int32(Date().timeIntervalSince1970)))
+                var attributes = updated.attributes
+                attributes.removeAll(where: { $0 is EditHistoryMessageAttribute })
+                attributes.append(EditHistoryMessageAttribute(versions: versions))
+                updated = updated.withUpdatedAttributes(attributes)
+            }
+            return .update(updated)
         })
         // A fetch in flight may be bringing the message with its old content, over the edited one or, with none stored
         // here, instead of it; it stores this edit in its place (Postbox's record of recent edits,

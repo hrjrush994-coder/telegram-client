@@ -284,6 +284,19 @@ public extension EngineMessage {
         return self._asMessage().editedTime
     }
 
+    // MARK: Swiftgram (Anti-Delete)
+    var deletedAt: Int32? {
+        return self._asMessage().deletedAt
+    }
+
+    var isDeletedBySender: Bool {
+        return self._asMessage().isDeletedBySender
+    }
+
+    var editHistory: [EditHistoryMessageAttribute.Version]? {
+        return self._asMessage().editHistory
+    }
+
     var sourceAuthorInfo: SourceAuthorInfoMessageAttribute? {
         return self._asMessage().sourceAuthorInfo
     }
