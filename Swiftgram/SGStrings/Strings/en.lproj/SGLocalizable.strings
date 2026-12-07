@@ -2,6 +2,10 @@
 
 "Settings.ContentSettings" = "Content Settings";
 
+"Settings.GhostMode.Header" = "GHOST MODE";
+"Settings.GhostMode" = "Ghost Mode";
+"Settings.GhostMode.Notice" = "Others won't see when you read their messages, when you're online, when you're typing, or when you view their stories. Secret chats are not affected.";
+
 "Settings.Tabs.Header" = "TABS";
 "Settings.Tabs.HideTabBar" = "Hide Tab bar";
 "Settings.Tabs.ShowContacts" = "Show Contacts Tab";

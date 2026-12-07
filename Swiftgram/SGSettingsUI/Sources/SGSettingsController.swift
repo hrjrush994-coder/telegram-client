@@ -26,6 +26,7 @@ import UndoUI
 
 private enum SGControllerSection: Int32, SGItemListSection {
     case search
+    case ghostMode
     case trending
     case content
     case tabs
@@ -108,6 +109,7 @@ private enum SGBoolSetting: String {
     case videoControlsInFooter
     case combinedMediaViewer
     case hideAccountInNotifications
+    case ghostMode
 }
 
 private enum SGOneFromManySetting: String {
@@ -152,6 +154,11 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     let id = SGItemListCounter()
     
     entries.append(.searchInput(id: id.count, section: .search, title: NSAttributedString(string: "🔍"), text: state.searchQuery ?? "", placeholder: strings.Common_Search))
+    
+    // MARK: Swiftgram (Ghost Mode)
+    entries.append(.header(id: id.count, section: .ghostMode, text: i18n("Settings.GhostMode.Header", lang), badge: nil))
+    entries.append(.toggle(id: id.count, section: .ghostMode, settingName: .ghostMode, value: SGSimpleSettings.shared.ghostMode, text: i18n("Settings.GhostMode", lang), enabled: true))
+    entries.append(.notice(id: id.count, section: .ghostMode, text: i18n("Settings.GhostMode.Notice", lang)))
     
     
     if SGSimpleSettings.shared.canUseNY {
@@ -419,6 +426,8 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             SGSimpleSettings.shared.sendLargePhotos = value
         case .storyStealthMode:
             SGSimpleSettings.shared.storyStealthMode = value
+        case .ghostMode:
+            SGSimpleSettings.shared.ghostMode = value
         case .disableSwipeToRecordStory:
             SGSimpleSettings.shared.disableSwipeToRecordStory = value
         case .quickTranslateButton:

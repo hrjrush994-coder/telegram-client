@@ -111,6 +111,7 @@ public class SGSimpleSettings {
         case outgoingPhotoQuality
         case storyStealthMode
         case canUseStealthMode
+        case ghostMode
         case disableSwipeToRecordStory
         case quickTranslateButton
         case outgoingLanguageTranslation
@@ -274,6 +275,7 @@ public class SGSimpleSettings {
         Keys.outgoingPhotoQuality.rawValue: 70,
         Keys.storyStealthMode.rawValue: false,
         Keys.canUseStealthMode.rawValue: true,
+        Keys.ghostMode.rawValue: false,
         Keys.disableSwipeToRecordStory.rawValue: false,
         Keys.quickTranslateButton.rawValue: false,
         Keys.outgoingLanguageTranslation.rawValue: [:],
@@ -415,6 +417,9 @@ public class SGSimpleSettings {
     
     @UserDefault(key: Keys.canUseStealthMode.rawValue)
     public var canUseStealthMode: Bool    
+    
+    @UserDefault(key: Keys.ghostMode.rawValue)
+    public var ghostMode: Bool
     
     @UserDefault(key: Keys.disableSwipeToRecordStory.rawValue)
     public var disableSwipeToRecordStory: Bool   

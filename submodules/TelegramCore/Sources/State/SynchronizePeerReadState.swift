@@ -1,3 +1,4 @@
+import SGSimpleSettings // MARK: Swiftgram
 import Foundation
 import Postbox
 internal import TelegramApi
@@ -438,6 +439,16 @@ func synchronizePeerReadState(network: Network, postbox: Postbox, stateManager: 
     return keepsReadState
     |> mapToSignal { keepsReadState -> Signal<Never, PeerReadStateValidationError> in
         if !keepsReadState {
+            return confirmSynchronized(postbox: postbox, peerId: peerId)
+            |> ignoreValues
+        }
+        // MARK: Swiftgram (Ghost Mode): never report reads to the server for
+        // cloud chats — the local read state already advanced, so just confirm
+        // the operation (this also skips validation, which would otherwise
+        // reset the local read mark back to the server's stale one).
+        // Secret chats keep normal behavior: reading there drives the
+        // autoremove countdown.
+        if SGSimpleSettings.shared.ghostMode && peerId.namespace != Namespaces.Peer.SecretChat {
             return confirmSynchronized(postbox: postbox, peerId: peerId)
             |> ignoreValues
         }

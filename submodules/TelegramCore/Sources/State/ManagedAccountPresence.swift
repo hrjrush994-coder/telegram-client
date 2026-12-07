@@ -1,3 +1,4 @@
+import SGSimpleSettings // MARK: Swiftgram
 import Foundation
 internal import TelegramApi
 import Postbox
@@ -43,6 +44,10 @@ private final class AccountPresenceManagerImpl {
     }
     
     private func updatePresence(_ isOnline: Bool) {
+        // MARK: Swiftgram (Ghost Mode): never report online. The 30s re-ping
+        // timer keeps running while foregrounded (reporting offline) so
+        // presence is restored within 30s of switching Ghost Mode off.
+        let reportOnline = isOnline && !SGSimpleSettings.shared.ghostMode
         let request: Signal<Api.Bool, MTRpcError>
         if isOnline {
             let timer = SignalKitTimer(timeout: 30.0, repeat: false, completion: { [weak self] in
@@ -53,7 +58,11 @@ private final class AccountPresenceManagerImpl {
             }, queue: self.queue)
             self.onlineTimer = timer
             timer.start()
-            request = self.network.request(Api.functions.account.updateStatus(offline: .boolFalse))
+            if reportOnline {
+                request = self.network.request(Api.functions.account.updateStatus(offline: .boolFalse))
+            } else {
+                request = self.network.request(Api.functions.account.updateStatus(offline: .boolTrue))
+            }
         } else {
             self.onlineTimer?.invalidate()
             self.onlineTimer = nil

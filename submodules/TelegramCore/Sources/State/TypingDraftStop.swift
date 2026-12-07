@@ -1,3 +1,4 @@
+import SGSimpleSettings // MARK: Swiftgram
 import Foundation
 import Postbox
 import SwiftSignalKit
@@ -88,6 +89,11 @@ func _internal_stopIncomingTypingDraft(postbox: Postbox, network: Network, peerI
     }
     |> mapToSignal { result -> Signal<Never, NoError> in
         guard let (inputPeer, randomId) = result else {
+            return .complete()
+        }
+        // MARK: Swiftgram (Ghost Mode): the local stop is already applied in
+        // the transaction above; just don't tell the server about it.
+        if SGSimpleSettings.shared.ghostMode {
             return .complete()
         }
         var flags: Int32 = 0

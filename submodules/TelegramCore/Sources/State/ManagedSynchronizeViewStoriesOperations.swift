@@ -1,3 +1,4 @@
+import SGSimpleSettings // MARK: Swiftgram
 import Foundation
 import Postbox
 import SwiftSignalKit
@@ -119,6 +120,12 @@ func managedSynchronizeViewStoriesOperations(postbox: Postbox, network: Network,
 }
 
 private func pushStoriesAreSeen(postbox: Postbox, network: Network, stateManager: AccountStateManager, peer: Peer, operation: SynchronizeViewStoriesOperation) -> Signal<Void, NoError> {
+    // MARK: Swiftgram (Ghost Mode): drop view operations queued before Ghost
+    // Mode was switched on instead of reporting them. The operation is
+    // already taken out of the log by the caller.
+    if SGSimpleSettings.shared.ghostMode {
+        return .complete()
+    }
     guard let inputPeer = apiInputPeer(peer) else {
         return .complete()
     }

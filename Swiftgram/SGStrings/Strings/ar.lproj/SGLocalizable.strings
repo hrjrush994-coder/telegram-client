@@ -1,5 +1,9 @@
 "Settings.ContentSettings" = "إعدادات المحتوى";
 
+"Settings.GhostMode.Header" = "وضع الشبح";
+"Settings.GhostMode" = "وضع الشبح";
+"Settings.GhostMode.Notice" = "لن يرى الآخرون متى قرأت رسائلهم، ولا أنك متصل، ولا أنك تكتب، ولا أنك شاهدت قصصهم. المحادثات السرية لا تتأثر.";
+
 "Settings.Tabs.Header" = "تبويبات";
 "Settings.Tabs.HideTabBar" = "إخفاء شريط علامات التبويب";
 "Settings.Tabs.ShowContacts" = "إظهار تبويب جهات الاتصال";
