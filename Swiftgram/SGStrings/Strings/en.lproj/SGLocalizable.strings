@@ -18,6 +18,8 @@
 "Settings.AntiDelete.Notice" = "Messages others delete stay visible to you, marked as deleted. Secret chats are not affected.";
 "Settings.DeleteAlert" = "Alert on Deleted Message";
 "Settings.DeleteAlert.Notice" = "Show a notification the moment someone deletes a message.";
+"Settings.BypassViewOnce" = "Keep View-Once Media";
+"Settings.BypassViewOnce.Notice" = "View-once photos and videos never disappear: they are not reported as viewed, and you can save them from the chat. Secret chats are not affected.";
 
 "Message.Deleted" = "Deleted";
 "DeleteAlert.Body" = "%@ deleted a message";

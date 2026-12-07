@@ -2,16 +2,31 @@ import Foundation
 import Postbox
 internal import TelegramApi
 import SwiftSignalKit
+import SGSimpleSettings // MARK: Swiftgram
+
+// MARK: Swiftgram (View-Once Bypass)
+/// A view-once (self-destructing) message: it carries a consumable-content marker, or its
+/// autoremove/autoclear timeout is the view-once timeout.
+func sgIsViewOnceMessage(_ message: Message) -> Bool {
+    if message.attributes.contains(where: { $0 is ConsumableContentMessageAttribute }) {
+        return true
+    }
+    return message.minAutoremoveOrClearTimeout == viewOnceTimeout
+}
 
 func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messageId: MessageId) -> Signal<Void, NoError> {
     return postbox.transaction { transaction -> Void in
         if let message = transaction.getMessage(messageId), message.flags.contains(.Incoming) {
+            // MARK: Swiftgram (View-Once Bypass): never report a cloud view-once message as
+            // consumed and never start its self-destruct countdown, so the media stays
+            // viewable and the server keeps it downloadable. Secret chats are protocol-level.
+            let bypassViewOnce = SGSimpleSettings.shared.bypassViewOnce && message.id.peerId.namespace != Namespaces.Peer.SecretChat && sgIsViewOnceMessage(message)
             var updateMessage = false
             var updatedAttributes = message.attributes
-            
+
             for i in 0 ..< updatedAttributes.count {
                 if let attribute = updatedAttributes[i] as? ConsumableContentMessageAttribute {
-                    if !attribute.consumed {
+                    if !attribute.consumed && !bypassViewOnce {
                         updatedAttributes[i] = ConsumableContentMessageAttribute(consumed: true)
                         updateMessage = true
                         
@@ -50,7 +65,7 @@ func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messa
             let timestamp = Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970)
             for i in 0 ..< updatedAttributes.count {
                 if let attribute = updatedAttributes[i] as? AutoremoveTimeoutMessageAttribute {
-                    if attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0 {
+                    if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && !bypassViewOnce {
                         var timeout = attribute.timeout
                         if let duration = message.secretMediaDuration {
                             timeout = max(timeout, Int32(duration))
@@ -81,7 +96,7 @@ func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messa
                         }
                     }
                 } else if let attribute = updatedAttributes[i] as? AutoclearTimeoutMessageAttribute {
-                    if attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0 {
+                    if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && !bypassViewOnce {
                         var timeout = attribute.timeout
                         if let duration = message.secretMediaDuration, timeout != viewOnceTimeout {
                             timeout = max(timeout, Int32(duration))
@@ -175,14 +190,18 @@ func _internal_markReactionsOrPollVotesAsSeenInteractively(postbox: Postbox, mes
 
 func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: MessageId, consumeDate: Int32?) {
     if let message = transaction.getMessage(messageId) {
+        // MARK: Swiftgram (View-Once Bypass): a server-reported consume of a cloud view-once
+        // message must not expire its local copy either (the server may have learned it from
+        // another device). Secret chats are protocol-level.
+        let bypassViewOnce = SGSimpleSettings.shared.bypassViewOnce && message.id.peerId.namespace != Namespaces.Peer.SecretChat && sgIsViewOnceMessage(message)
         var updateMessage = false
         var updatedAttributes = message.attributes
         var updatedMedia = message.media
         var updatedTags = message.tags
-        
+
         for i in 0 ..< updatedAttributes.count {
             if let attribute = updatedAttributes[i] as? ConsumableContentMessageAttribute {
-                if !attribute.consumed {
+                if !attribute.consumed && !bypassViewOnce {
                     updatedAttributes[i] = ConsumableContentMessageAttribute(consumed: true)
                     updateMessage = true
                 }
@@ -201,7 +220,7 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
         
         for i in 0 ..< updatedAttributes.count {
             if let attribute = updatedAttributes[i] as? AutoremoveTimeoutMessageAttribute {
-                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia {
+                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia && !bypassViewOnce {
                     updatedAttributes[i] = AutoremoveTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: countdownBeginTime)
                     updateMessage = true
                                  
@@ -225,7 +244,7 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
                     }
                 }
             } else if let attribute = updatedAttributes[i] as? AutoclearTimeoutMessageAttribute {
-                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia {
+                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia && !bypassViewOnce {
                     updatedAttributes[i] = AutoclearTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: countdownBeginTime)
                     updateMessage = true
                     

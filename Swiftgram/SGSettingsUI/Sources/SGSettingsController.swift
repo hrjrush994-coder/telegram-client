@@ -117,6 +117,7 @@ private enum SGBoolSetting: String {
     case localPremium // MARK: Swiftgram (Local Premium)
     case antiDelete // MARK: Swiftgram (Anti-Delete)
     case deleteAlert // MARK: Swiftgram (Anti-Delete)
+    case bypassViewOnce // MARK: Swiftgram (View-Once Bypass)
 }
 
 private enum SGOneFromManySetting: String {
@@ -180,6 +181,8 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.notice(id: id.count, section: .antiDelete, text: i18n("Settings.AntiDelete.Notice", lang)))
     entries.append(.toggle(id: id.count, section: .antiDelete, settingName: .deleteAlert, value: SGSimpleSettings.shared.deleteAlert, text: i18n("Settings.DeleteAlert", lang), enabled: true))
     entries.append(.notice(id: id.count, section: .antiDelete, text: i18n("Settings.DeleteAlert.Notice", lang)))
+    entries.append(.toggle(id: id.count, section: .antiDelete, settingName: .bypassViewOnce, value: SGSimpleSettings.shared.bypassViewOnce, text: i18n("Settings.BypassViewOnce", lang), enabled: true)) // MARK: Swiftgram (View-Once Bypass)
+    entries.append(.notice(id: id.count, section: .antiDelete, text: i18n("Settings.BypassViewOnce.Notice", lang)))
     
     
     if SGSimpleSettings.shared.canUseNY {
@@ -458,6 +461,8 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             SGSimpleSettings.shared.antiDelete = value
         case .deleteAlert: // MARK: Swiftgram (Anti-Delete)
             SGSimpleSettings.shared.deleteAlert = value
+        case .bypassViewOnce: // MARK: Swiftgram (View-Once Bypass)
+            SGSimpleSettings.shared.bypassViewOnce = value
         case .disableSwipeToRecordStory:
             SGSimpleSettings.shared.disableSwipeToRecordStory = value
         case .quickTranslateButton:

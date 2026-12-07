@@ -1517,7 +1517,12 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
-        if resourceAvailable, !message.containsSecretMedia && !isCopyProtected {
+        // MARK: Swiftgram (View-Once Save): a cloud view-once photo/video is savable when the
+        // bypass is on (the media stays in the cache and on the server). Secret-chat media
+        // stays unsavable.
+        let isCloudViewOnce = message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.minAutoremoveOrClearTimeout == viewOnceTimeout
+        let saveBlockedBySecretMedia = message.containsSecretMedia && !(SGSimpleSettings.shared.bypassViewOnce && isCloudViewOnce)
+        if resourceAvailable, !saveBlockedBySecretMedia && !isCopyProtected {
             var mediaReference: AnyMediaReference?
             var isVideo = false
             for media in message.effectiveMedia {
