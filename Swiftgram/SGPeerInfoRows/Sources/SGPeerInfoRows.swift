@@ -53,9 +53,8 @@ func sgPeerInfoProfileItems(nearestChatParticipant: (String?, Int32?), data: Pee
     }
 
     // MARK: Swiftgram (Profile Photo Save): save the peer's profile photo in full quality.
-    if let peer = data.peer, let photo = sgProfilePhotoImage(data: data) {
+    if let peer = data.peer, let photo = sgProfilePhotoImage(data: data), let peerReference = PeerReference(peer) {
         items.append(PeerInfoScreenActionItem(id: itemId, text: i18n("Profile.SavePhoto", presentationData.strings.baseLanguageCode), color: .accent, action: {
-            let peerReference = PeerReference(peer)
             let _ = (saveToCameraRoll(context: context, userLocation: .peer(peer.id), mediaReference: .avatarList(peer: peerReference, media: photo))
                      |> deliverOnMainQueue).startStandalone(completed: {
                 Queue.mainQueue().after(0.2) {
