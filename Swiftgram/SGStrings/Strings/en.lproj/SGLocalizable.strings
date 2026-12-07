@@ -10,6 +10,9 @@
 "Settings.DisableLinkPreviews" = "Disable Link Previews";
 "Settings.DisableLinkPreviews.Notice" = "Links you send won't show a preview card.";
 
+"Settings.LocalPremium" = "Local Premium";
+"Settings.LocalPremium.Notice" = "Unlocks Premium limits and client-side features on this device. Server-side Premium (4 GB uploads, faster downloads, server transcription) still needs a real subscription.";
+
 "ContextMenu.CopyMessageId" = "Copy Message ID";
 
 "Settings.Tabs.Header" = "TABS";

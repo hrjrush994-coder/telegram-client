@@ -115,6 +115,8 @@ public class SGSimpleSettings {
         // MARK: Swiftgram (Disable Link Previews, Show Message ID)
         case disableLinkPreviews
         case showMessageId
+        // MARK: Swiftgram (Local Premium)
+        case localPremium
         case disableSwipeToRecordStory
         case quickTranslateButton
         case outgoingLanguageTranslation
@@ -282,6 +284,8 @@ public class SGSimpleSettings {
         // MARK: Swiftgram (Disable Link Previews, Show Message ID)
         Keys.disableLinkPreviews.rawValue: true,
         Keys.showMessageId.rawValue: true,
+        // MARK: Swiftgram (Local Premium)
+        Keys.localPremium.rawValue: true,
         Keys.disableSwipeToRecordStory.rawValue: false,
         Keys.quickTranslateButton.rawValue: false,
         Keys.outgoingLanguageTranslation.rawValue: [:],
@@ -433,6 +437,10 @@ public class SGSimpleSettings {
 
     @UserDefault(key: Keys.showMessageId.rawValue)
     public var showMessageId: Bool
+
+    // MARK: Swiftgram (Local Premium)
+    @UserDefault(key: Keys.localPremium.rawValue)
+    public var localPremium: Bool
     
     @UserDefault(key: Keys.disableSwipeToRecordStory.rawValue)
     public var disableSwipeToRecordStory: Bool   

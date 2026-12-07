@@ -253,6 +253,14 @@ public extension Peer {
     var isPremium: Bool {
         switch self {
         case let user as TelegramUser:
+            // MARK: Swiftgram (Local Premium): treat the user as Premium on
+            // the client when the setting is on, so premium limits and
+            // client-side features unlock. Server-enforced things (4 GB
+            // uploads, faster downloads, server transcription) still need
+            // real Premium.
+            if SGSimpleSettings.shared.localPremium {
+                return true
+            }
             return user.flags.contains(.isPremium)
         default:
             return false

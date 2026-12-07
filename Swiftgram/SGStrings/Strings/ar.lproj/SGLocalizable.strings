@@ -8,6 +8,9 @@
 "Settings.DisableLinkPreviews" = "تعطيل معاينة الروابط";
 "Settings.DisableLinkPreviews.Notice" = "الروابط التي ترسلها لن تظهر لها بطاقة معاينة.";
 
+"Settings.LocalPremium" = "بريميوم محلي";
+"Settings.LocalPremium.Notice" = "يفتح حدود بريميوم والمزايا التي تعمل على الجهاز. مزايا بريميوم التي تعتمد على الخادم (رفع ٤ غيغابايت، تنزيل أسرع، النسخ الصوتي من الخادم) ما زالت تحتاج اشتراكًا حقيقيًا.";
+
 "ContextMenu.CopyMessageId" = "نسخ معرّف الرسالة";
 
 "Settings.Tabs.Header" = "تبويبات";

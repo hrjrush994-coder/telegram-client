@@ -113,6 +113,7 @@ private enum SGBoolSetting: String {
     case hideAccountInNotifications
     case ghostMode
     case disableLinkPreviews // MARK: Swiftgram (Disable Link Previews)
+    case localPremium // MARK: Swiftgram (Local Premium)
 }
 
 private enum SGOneFromManySetting: String {
@@ -167,6 +168,8 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.header(id: id.count, section: .messages, text: i18n("Settings.Messages.Header", lang), badge: nil))
     entries.append(.toggle(id: id.count, section: .messages, settingName: .disableLinkPreviews, value: SGSimpleSettings.shared.disableLinkPreviews, text: i18n("Settings.DisableLinkPreviews", lang), enabled: true))
     entries.append(.notice(id: id.count, section: .messages, text: i18n("Settings.DisableLinkPreviews.Notice", lang)))
+    entries.append(.toggle(id: id.count, section: .messages, settingName: .localPremium, value: SGSimpleSettings.shared.localPremium, text: i18n("Settings.LocalPremium", lang), enabled: true)) // MARK: Swiftgram (Local Premium)
+    entries.append(.notice(id: id.count, section: .messages, text: i18n("Settings.LocalPremium.Notice", lang)))
     
     
     if SGSimpleSettings.shared.canUseNY {
@@ -439,6 +442,8 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             SGSimpleSettings.shared.ghostMode = value
         case .disableLinkPreviews: // MARK: Swiftgram (Disable Link Previews)
             SGSimpleSettings.shared.disableLinkPreviews = value
+        case .localPremium: // MARK: Swiftgram (Local Premium)
+            SGSimpleSettings.shared.localPremium = value
         case .disableSwipeToRecordStory:
             SGSimpleSettings.shared.disableSwipeToRecordStory = value
         case .quickTranslateButton:
