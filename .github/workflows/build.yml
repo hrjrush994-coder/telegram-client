@@ -6,6 +6,11 @@ on:
 
   workflow_dispatch:
 
+# Creating a GitHub Release needs write access to repo contents;
+# the default GITHUB_TOKEN is read-only for this repo.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-26
@@ -84,8 +89,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "build-${{ env.BUILD_NUMBER }}" \
-            --title "Telegram ${{ env.APP_VERSION }} (${{ env.BUILD_NUMBER }})" \
+          gh release create "build-${{ env.BUILD_NUMBER }}-${{ github.run_number }}" \
+            --title "Telegram ${{ env.APP_VERSION }} (${{ env.BUILD_NUMBER }}, run ${{ github.run_number }})" \
             --notes "An unsigned build of Telegram for iOS ${{ env.APP_VERSION }} (${{ env.BUILD_NUMBER }})" \
             /Users/Shared/telegram-ios/build/artifacts/Telegram.ipa \
             /Users/Shared/telegram-ios/build/artifacts/Telegram.DSYMs.zip
